@@ -1,0 +1,32 @@
+# Local production-like run:  docker compose up --build   →  http://localhost:8080
+services:
+  app:
+    build: .
+    image: ajaia-docs:latest
+    ports:
+      - '8080:8080'
+    environment:
+      # Plain HTTP on localhost. Behind TLS in real deployments, leave this unset.
+      COOKIE_SECURE: 'false'
+      SEED_DEMO_DATA: 'true'
+      LOG_LEVEL: info
+    volumes:
+      - ajaia-data:/data
+    restart: unless-stopped
+    # Hardening: immutable root filesystem, no privilege escalation, no Linux capabilities.
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+          cpus: '1.0'
+    stop_grace_period: 15s
+
+volumes:
+  ajaia-data:
